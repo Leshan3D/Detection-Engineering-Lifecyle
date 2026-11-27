@@ -1,0 +1,45 @@
+title: Volt Typhoon - Persistence via Scheduled Task Creation
+id: c92d4f88-1a5b-4c22-8d77-voltt1053005
+status: test
+description: Detects scheduled task creation via schtasks, cmd, or PowerShell with indicators of suspicious execution (LOLBins, script interpreters, or suspicious paths in the task action), a technique used by Volt Typhoon for persistence.
+author: Prince Leshan
+date: 2026-09-09
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\cmd.exe'
+            - '\schtasks.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - '/create'
+            - '/tn'
+    selection_suspicious_tr:
+        CommandLine|contains:
+            - '/tr'
+        CommandLine|contains:
+            - 'powershell'
+            - 'cmd.exe'
+            - 'wscript'
+            - 'cscript'
+            - 'mshta'
+            - '\Users\Public\'
+            - '\Temp\'
+            - '\AppData\'
+    filter_legit_vendor:
+        CommandLine|contains:
+            - 'OneDrive Standalone Update'
+            - 'GoogleUpdateTaskMachine'
+            - 'AdobeAAMUpdater'
+            - 'CCleanerSkipUAC'
+    condition: selection_img and selection_cli and selection_suspicious_tr and not filter_legit_vendor
+falsepositives:
+    - IT-deployed scripts that legitimately run from Temp/AppData staging paths
+    - Some enterprise software updaters use scripting interpreters in task actions
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1053.005

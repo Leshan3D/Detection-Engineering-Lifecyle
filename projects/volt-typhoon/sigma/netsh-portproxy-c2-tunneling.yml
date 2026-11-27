@@ -1,0 +1,31 @@
+title: Volt Typhoon - Netsh Port Forwarding C2 Tunneling
+id: 8d1f2a34-7b9c-4e12-8a90-volt1090001
+status: test
+description: Detects use of netsh portproxy to add v4tov4 port forwarding rules, a technique used by Volt Typhoon for C2 traffic tunneling and lateral pivoting.
+author: Prince Leshan
+date: 2026-09-09
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\cmd.exe'
+            - '\netsh.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - 'portproxy'
+            - 'add'
+            - 'v4tov4'
+    condition: selection_img and selection_cli
+falsepositives:
+    - Legitimate RDP jump host or bastion configuration
+    - Developer port forwarding for local testing
+    - VPN/NAT traversal workarounds set up by IT admins
+    - Authorized network administrative port forwarding
+level: high
+tags:
+    - attack.command_and_control
+    - attack.lateral_movement
+    - attack.t1090.001

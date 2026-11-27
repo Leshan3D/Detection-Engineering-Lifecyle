@@ -1,0 +1,33 @@
+<group name="volt_typhoon, attack,">
+
+  <!-- Rule 100202: Netsh Portproxy C2 Tunneling -->
+  <rule id="100202" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine">(?i)netsh.*interface.*portproxy.*add.*v4tov4</field>
+    <description>Volt Typhoon Emulation: C2 Tunneling via Netsh Portproxy Configuration (T1090.001)</description>
+    <mitre>
+      <id>T1090.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Rule 100203: Scheduled Task Persistence (tightened) -->
+  <rule id="100203" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine">(?i)schtasks.*\/create.*\/tn.*\/tr.*(powershell|cmd\.exe|wscript|cscript|mshta|\\Users\\Public\\|\\Temp\\|\\AppData\\)</field>
+    <description>Volt Typhoon Emulation: Persistence via Scheduled Task Creation with Suspicious Action (T1053.005)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <!-- Rule 100204: NTDSutil Credential Dumping (regex covers syntax variants) -->
+  <rule id="100204" level="13">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine">(?i)ntdsutil.*(ac\s+i\s+ntds|activate\s+instance\s+ntds).*ifm.*create\s+full</field>
+    <description>Volt Typhoon Emulation: Active Directory Credential Dumping via NTDSutil IFM (T1003.003)</description>
+    <mitre>
+      <id>T1003.003</id>
+    </mitre>
+  </rule>
+
+</group>

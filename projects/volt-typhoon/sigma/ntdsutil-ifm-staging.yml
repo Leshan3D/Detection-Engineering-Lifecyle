@@ -1,0 +1,29 @@
+title: Volt Typhoon - NTDSutil Active Directory Staging
+id: b3a2f109-8c4d-4e5a-9f12-voltt1003003
+status: test
+description: Detects execution of ntdsutil IFM (Install From Media) commands to create a local snapshot of the AD database (ntds.dit) for offline credential extraction, a technique used by Volt Typhoon.
+author: Prince Leshan
+date: 2026-09-09
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\cmd.exe'
+            - '\ntdsutil.exe'
+    selection_cli:
+        CommandLine|contains: 'activate instance ntds'
+    selection_ifm:
+        CommandLine|contains: 'ifm'
+    selection_create:
+        CommandLine|contains: 'create full'
+    condition: selection_img and selection_cli and selection_ifm and selection_create
+falsepositives:
+    - AD administrators performing authorized IFM snapshots for RODC promotion or DC cloning
+    - Backup software (e.g. Veeam, Windows Server Backup) invoking ntdsutil IFM APIs for AD-aware backups
+level: critical
+tags:
+    - attack.credential_access
+    - attack.t1003.003
